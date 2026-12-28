@@ -1,7 +1,7 @@
 def classify_intent(text: str) -> str:
     intent_keywords = {
         "refund": ["환불"],
-        "delivery": ["배송", "택배"],
+        "delivery": ["택배"],
         "account": ["비밀번호"],
     }
     matched_intents = []
