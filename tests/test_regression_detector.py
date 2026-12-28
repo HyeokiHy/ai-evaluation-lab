@@ -133,3 +133,20 @@ def test_compare_results_removed_case():
             "status": "removed",
         },
     ]
+
+def test_compare_results_new_failed_case():
+    current_results = [
+        {
+            "id": "INTENT-001",
+            "passed": False,
+        },
+    ]
+
+    result = compare_results([], current_results)
+
+    assert result == [
+        {
+            "id": "INTENT-001",
+            "status": "new_failed",
+        },
+    ]
