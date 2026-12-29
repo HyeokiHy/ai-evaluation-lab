@@ -31,3 +31,13 @@ jobs:
       - name: Regression gate
         if: ${{ !cancelled() }}
         run: python regression_gate.py
+      # 저장된 응답으로 채점하므로 API를 호출하지 않는다.
+      - name: LLM comparison
+        if: ${{ !cancelled() }}
+        run: python llm_evaluation.py
+      - name: LLM regression gate
+        if: ${{ !cancelled() }}
+        run: >-
+          python regression_gate.py
+          --previous baselines/llm_baseline.json
+          --current results/llm_result.json

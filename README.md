@@ -38,11 +38,45 @@ python regression_gate.py --previous results/이전.json --current results/현�
 
 의도는 `refund`, `delivery`, `account`, `change`(교환), `cancel`(주문 취소)이고, 해당하는 것이 없으면 `unknown`입니다.
 
-전체 정확도는 14/34(41%)입니다. 키워드를 추가해 점수를 올리지 않고, 이 결과를 이후 LLM 분류기와 비교할 기준으로 씁니다.
+전체 정확도는 14/34(41%)입니다. 키워드를 추가해 점수를 올리지 않고, 이 결과를 LLM 분류기와 비교할 기준으로 씁니다.
+
+## LLM 분류기 비교
+
+같은 데이터셋을 Gemini 3.5 Flash-Lite로도 분류해 키워드 방식과 비교합니다. 2026-12-29에 받은 응답 기준입니다.
+
+| 유형 | 키워드 | LLM |
+|---|---|---|
+| `direct` | 9/9 | 9/9 |
+| `out_of_scope` | 3/3 | 3/3 |
+| `compound` | 2/3 | 3/3 |
+| `synonym` | 0/8 | 8/8 |
+| `distractor` | 0/5 | 4/5 |
+| `typo` | 0/4 | 4/4 |
+| `keyword_trap` | 0/2 | 2/2 |
+| **전체** | **14/34** | **33/34** |
+
+LLM이 틀린 케이스는 INTENT-023("배송이 너무 늦어서 환불하고 싶어요") 하나입니다. 정답은 `refund`인데 5번 모두 `ambiguous`로 답했습니다. 프롬프트에 "이유로만 언급한 것은 요청으로 세지 않는다"고 적었는데도 따르지 않은 사례라 알려진 실패로 남겨 두었습니다.
+
+**평가 방식**
+
+- LLM의 답은 매번 달라질 수 있어 케이스마다 5번 호출하고, 4번 이상(80%) 맞아야 통과로 봅니다.
+- 받은 응답을 `recordings/`에 저장하고 CI는 저장된 응답만 채점합니다. 비용이 들지 않고 결과가 매번 같습니다.
+- 프롬프트, 모델, 문의 내용이 바뀌면 예전 응답으로 채점하지 않도록 CI가 실패합니다.
+- 프롬프트에는 데이터셋의 문장을 넣지 않습니다.
+- API 오류는 분류 실패로 세지 않고 기록을 중단합니다.
+
+**한계:** 34개는 적은 수이고 LLM이 거의 다 맞혀서, 더 좋은 모델이나 프롬프트를 구분하기에는 데이터셋이 쉽습니다. CI는 저장된 응답을 채점하므로, 제공사가 모델을 바꿔 생기는 변화는 응답을 다시 받아야 알 수 있습니다.
+
+**응답 다시 받기:** Actions의 `LLM recording`을 실행하고(약 25분, 레포 Secret `GEMINI_API_KEY` 필요), 결과 파일을 `recordings/gemini_intent.json`에 커밋합니다. 무료 API에 보낸 내용은 제공사의 제품 개선에 쓰일 수 있어 실제 고객 문의는 넣지 않습니다.
+
+```bash
+python llm_evaluation.py   # 저장된 응답 채점과 비교, API 호출 없음
+python regression_gate.py --previous baselines/llm_baseline.json --current results/llm_result.json
+```
 
 ## 회귀 판정 기준
 
-`baselines/intent_baseline.json`이 비교 기준입니다. PR과 main push마다 CI가 현재 결과를 이 기준과 비교합니다.
+`baselines/`의 결과가 비교 기준입니다. 키워드 분류기는 `intent_baseline.json`, LLM은 `llm_baseline.json`을 씁니다. PR과 main push마다 CI가 현재 결과를 이 기준과 비교합니다.
 
 | 상태 | 뜻 | CI |
 |---|---|---|
@@ -55,14 +89,14 @@ python regression_gate.py --previous results/이전.json --current results/현�
 
 케이스 삭제를 실패로 보는 이유는, 실패하는 케이스를 지워서 CI를 통과시키는 일을 막기 위해서입니다. 의도한 변경이면 기준 결과를 함께 갱신해 PR에 드러나게 합니다.
 
-현재 실패하는 20개는 키워드 방식의 한계를 보여주는 알려진 실패로 남겨 두었습니다.
+키워드 분류기가 실패하는 20개는 키워드 방식의 한계를 보여주는 알려진 실패로 남겨 두었습니다.
 
 ## Roadmap
 
 - [x] Project setup
 - [x] Deterministic evaluation
 - [x] Dataset-driven evaluation
-- [ ] LLM evaluation
+- [x] LLM evaluation
 - [ ] RAG evaluation
 - [ ] LLM-as-a-Judge
 - [ ] Agent evaluation

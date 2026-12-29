@@ -100,7 +100,7 @@ def main(argv=None):
     parser.add_argument(
         "--update-baseline",
         action="store_true",
-        help="비교하지 않고 현재 결과를 기준 결과로 저장합니다.",
+        help="비교하지 않고 현재 결과를 --previous 위치에 기준 결과로 저장합니다.",
     )
     args = parser.parse_args(argv)
 
@@ -109,8 +109,8 @@ def main(argv=None):
     )
 
     if args.update_baseline:
-        save_baseline(current_results)
-        print(f"\nBaseline updated: {BASELINE_PATH}")
+        save_baseline(current_results, args.previous)
+        print(f"\nBaseline updated: {args.previous}")
         return 0
 
     previous_results = load_results(args.previous)
