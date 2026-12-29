@@ -60,46 +60,50 @@ def summarize_by_type(results):
 
     return by_type
 
-def run_evaluation():
-    cases = load_cases()
-
-    passed = 0
-    failed = 0
+def evaluate_cases(cases, classify):
+    """분류기를 바꿔도 같은 데이터셋과 평가 함수로 채점합니다."""
     results = []
 
     for case in cases:
-        actual = classify_intent(case["input"])
-        expected = case["expected"]
         evaluator_type = case["evaluator"]
 
         if evaluator_type not in EVALUATORS:
             raise ValueError(f"Invalid evaluator type: {evaluator_type}")
 
-        evaluator = EVALUATORS[evaluator_type]
-        is_passed = evaluator(actual, expected)
+        actual = classify(case["input"])
 
         results.append(
             {
                 "id": case["id"],
                 "type": case["type"],
                 "input": case["input"],
-                "expected": expected,
+                "expected": case["expected"],
                 "actual": actual,
                 "evaluator": evaluator_type,
-                "passed": is_passed,
+                "passed": EVALUATORS[evaluator_type](actual, case["expected"]),
             }
         )
 
-        if is_passed:
+    return results
+
+def run_evaluation():
+    cases = load_cases()
+    results = evaluate_cases(cases, classify_intent)
+
+    passed = 0
+    failed = 0
+
+    for result in results:
+        if result["passed"]:
             passed += 1
         else:
             failed += 1
 
             print("\n[FAILED]")
-            print(f"ID: {case['id']}")
-            print(f"Input: {case['input']}")
-            print(f"Expected: {expected}")
-            print(f"Actual: {actual}")
+            print(f"ID: {result['id']}")
+            print(f"Input: {result['input']}")
+            print(f"Expected: {result['expected']}")
+            print(f"Actual: {result['actual']}")
 
     total = len(cases)
     accuracy = passed / total
