@@ -7,10 +7,6 @@ on:
       runs:
         description: 케이스마다 반복할 횟수
         default: '5'
-  # 임시: 이 파일이 main에 없으면 수동 실행 버튼이 나오지 않아, 첫 기록만 push로 받는다.
-  push:
-    branches: [claude/project-thread-k4vtcz]
-    paths: [.github/workflows/record-llm.yml]
 
 concurrency:
   group: record-llm
@@ -33,7 +29,7 @@ jobs:
       - name: Record responses
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          RUNS: ${{ inputs.runs || '5' }}
+          RUNS: ${{ inputs.runs }}
         run: python record_llm_responses.py --runs "$RUNS"
       - name: Compare with keyword classifier
         run: python llm_evaluation.py
