@@ -11,7 +11,7 @@ from llm_evaluation import (
     find_stale,
     load_recording,
 )
-from record_llm_responses import record
+from record_llm_responses import record, start_recording
 
 CASE = {
     "id": "A",
@@ -114,13 +114,21 @@ def make_client(generate_content):
     )
 
 
-def test_record_repeats_every_case_with_interval():
-    client = make_client(
-        lambda **_: SimpleNamespace(text='{"intent": "delivery"}')
-    )
-    waits = []
+def always_delivery(**_):
+    return SimpleNamespace(text='{"intent": "delivery"}')
 
-    recording = record(client, [CASE], runs=5, interval=6.5, sleep=waits.append)
+
+def test_record_repeats_every_case_with_interval():
+    waits = []
+    recording = start_recording([CASE], runs=5)
+
+    record(
+        make_client(always_delivery),
+        recording,
+        interval=6.5,
+        save=lambda _: None,
+        sleep=waits.append,
+    )
 
     assert recording["responses"][0]["answers"] == ["delivery"] * 5
     assert waits == [6.5] * 4
@@ -130,5 +138,35 @@ def test_api_error_is_not_recorded_as_wrong_answer():
     def fail(**_):
         raise ConnectionError("api down")
 
+    recording = start_recording([CASE], runs=1)
+
     with pytest.raises(ConnectionError):
-        record(make_client(fail), [CASE], runs=1, interval=0)
+        record(make_client(fail), recording, interval=0, save=lambda _: None)
+
+    assert recording["responses"][0]["answers"] == []
+
+
+def test_interrupted_recording_is_resumed():
+    recording = start_recording(
+        [CASE], runs=5, previous=make_recording(["refund"] * 2)
+    )
+
+    record(
+        make_client(always_delivery), recording, interval=0, save=lambda _: None
+    )
+
+    assert recording["responses"][0]["answers"] == ["refund"] * 2 + ["delivery"] * 3
+
+
+@pytest.mark.parametrize(
+    "previous",
+    [
+        make_recording(["refund"] * 5),
+        make_recording(["refund"] * 2, prompt_fingerprint="old"),
+    ],
+    ids=["already_complete", "prompt_changed"],
+)
+def test_recording_starts_over(previous):
+    recording = start_recording([CASE], runs=5, previous=previous)
+
+    assert recording["responses"][0]["answers"] == []

@@ -7,27 +7,27 @@ from pathlib import Path
 
 from evaluation_runner import load_cases
 from llm_classifier import MODEL, classify_with_llm, prompt_fingerprint
-from llm_evaluation import RECORDING_PATH
+from llm_evaluation import RECORDING_PATH, load_recording
 
 
-def record(client, cases, runs, interval, sleep=time.sleep):
-    """
-    모든 케이스를 한 번씩 도는 것을 runs번 반복합니다.
+# 서버 혼잡(503)이나 분당 한도(429)는 최대 2분 간격으로 늘려 가며 기다립니다.
+RETRY_OPTIONS = {"attempts": 12, "initial_delay": 5, "max_delay": 120}
 
-    API 오류는 분류 실패가 아니므로 응답으로 기록하지 않고 그대로 중단합니다.
-    """
-    answers = {case["id"]: [] for case in cases}
-    first = True
 
-    for run in range(runs):
-        for case in cases:
-            if not first:
-                sleep(interval)
-            first = False
+def start_recording(cases, runs, previous=None):
+    """중단된 기록이 지금의 프롬프트와 문의로 받은 것이면 이어서 기록합니다."""
+    saved = {}
 
-            answer = classify_with_llm(client, case["input"])
-            answers[case["id"]].append(answer)
-            print(f"run {run + 1} {case['id']} {answer}", flush=True)
+    if (
+        previous
+        and previous["prompt_fingerprint"] == prompt_fingerprint()
+        and previous["runs"] == runs
+        and any(len(item["answers"]) < runs for item in previous["responses"])
+    ):
+        saved = {
+            (item["id"], item["input"]): item["answers"]
+            for item in previous["responses"]
+        }
 
     return {
         "model": MODEL,
@@ -38,11 +38,42 @@ def record(client, cases, runs, interval, sleep=time.sleep):
             {
                 "id": case["id"],
                 "input": case["input"],
-                "answers": answers[case["id"]],
+                "answers": list(saved.get((case["id"], case["input"]), [])),
             }
             for case in cases
         ],
     }
+
+
+def record(client, recording, interval, save, sleep=time.sleep):
+    """
+    모든 케이스를 한 번씩 도는 것을 반복하고, 응답을 받을 때마다 저장합니다.
+
+    API 오류는 분류 실패가 아니므로 응답으로 기록하지 않고 그대로 중단합니다.
+    """
+    first = True
+
+    for run in range(recording["runs"]):
+        for item in recording["responses"]:
+            if len(item["answers"]) > run:
+                continue
+
+            if not first:
+                sleep(interval)
+            first = False
+
+            answer = classify_with_llm(client, item["input"])
+            item["answers"].append(answer)
+            save(recording)
+            print(f"run {run + 1} {item['id']} {answer}", flush=True)
+
+
+def save_recording(recording, path):
+    path.parent.mkdir(exist_ok=True)
+
+    with open(path, "w", encoding="utf-8") as file:
+        json.dump(recording, file, ensure_ascii=False, indent=2)
+        file.write("\n")
 
 
 def main():
@@ -59,12 +90,16 @@ def main():
 
     from google import genai
 
-    recording = record(genai.Client(), load_cases(), args.runs, args.interval)
+    previous = load_recording(args.output) if args.output.exists() else None
+    recording = start_recording(load_cases(), args.runs, previous)
+    client = genai.Client(http_options={"retry_options": RETRY_OPTIONS})
 
-    args.output.parent.mkdir(exist_ok=True)
-    with open(args.output, "w", encoding="utf-8") as file:
-        json.dump(recording, file, ensure_ascii=False, indent=2)
-        file.write("\n")
+    record(
+        client,
+        recording,
+        args.interval,
+        save=lambda current: save_recording(current, args.output),
+    )
 
     print(f"Recorded: {args.output}")
 
