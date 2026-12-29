@@ -41,3 +41,12 @@ jobs:
           python regression_gate.py
           --previous baselines/llm_baseline.json
           --current results/llm_result.json
+      - name: Judge agreement with human
+        if: ${{ !cancelled() }}
+        run: python judge_evaluation.py
+      - name: Judge regression gate
+        if: ${{ !cancelled() }}
+        run: >-
+          python regression_gate.py
+          --previous baselines/judge_baseline.json
+          --current results/judge_result.json

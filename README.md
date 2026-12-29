@@ -67,16 +67,43 @@ LLM이 틀린 케이스는 INTENT-023("배송이 너무 늦어서 환불하고 �
 
 **한계:** 34개는 적은 수이고 LLM이 거의 다 맞혀서, 더 좋은 모델이나 프롬프트를 구분하기에는 데이터셋이 쉽습니다. CI는 저장된 응답을 채점하므로, 제공사가 모델을 바꿔 생기는 변화는 응답을 다시 받아야 알 수 있습니다.
 
-**응답 다시 받기:** Actions의 `LLM recording`을 실행하고(약 25분, 레포 Secret `GEMINI_API_KEY` 필요), 결과 파일을 `recordings/gemini_intent.json`에 커밋합니다. 무료 API에 보낸 내용은 제공사의 제품 개선에 쓰일 수 있어 실제 고객 문의는 넣지 않습니다.
+**응답 다시 받기:** Actions의 `LLM recording`을 실행하고(약 20분, 레포 Secret `GEMINI_API_KEY` 필요), 결과 파일을 `recordings/`에 커밋합니다. `intent`는 의도 분류, `judge`는 상담 답변 채점입니다. 무료 API에 보낸 내용은 제공사의 제품 개선에 쓰일 수 있어 실제 고객 문의는 넣지 않습니다.
 
 ```bash
 python llm_evaluation.py   # 저장된 응답 채점과 비교, API 호출 없음
 python regression_gate.py --previous baselines/llm_baseline.json --current results/llm_result.json
 ```
 
+## LLM 채점자 검증
+
+상담 답변처럼 정답이 하나가 아닌 결과는 LLM에게 채점을 맡깁니다. 그 전에 **LLM 채점자를 믿어도 되는지**를 사람의 채점과 비교해 확인합니다.
+
+가상 쇼핑몰의 상담 답변 20개를 사람이 합격과 불합격으로 채점하고, 같은 [운영 정책](datasets/support_policy.md)과 기준(정확함, 답이 됨, 친절함)으로 Gemini 3.5 Flash-Lite가 5번씩 채점했습니다. 2026-12-29에 받은 응답 기준입니다.
+
+| 지표 | 결과 | 뜻 |
+|---|---|---|
+| 일치 | 19/20 (95%) | 사람과 같은 판정 |
+| kappa | 0.90 | 우연히 맞을 만큼을 뺀 일치도. 1은 완전 일치, 0은 우연 수준 |
+| 잘못된 합격 | 1/11 | 사람이 불합격시킨 답변을 LLM이 합격시킴 |
+| 잘못된 불합격 | 0/9 | 사람이 합격시킨 답변을 LLM이 불합격시킴 |
+
+일치율만 보면 모두 합격을 주는 채점자도 좋아 보일 수 있습니다. 나쁜 답변이 고객에게 나가는 **잘못된 합격**을 가장 위험한 오류로 보고 따로 셉니다. 판정이 갈리면 과반이 합격일 때만 합격입니다.
+
+**확인한 것**
+
+- **말투는 놓쳤습니다.** JUDGE-004("배송 시작 후엔 취소 안 됩니다.")를 사람은 친절하지 않아 불합격시켰지만, LLM은 5번 모두 합격시켰고 "친절하게 잘 알려주었습니다"라는 이유를 달기도 했습니다. 채점 기준에 친절함을 적었는데도 그랬으므로, 말투 채점은 아직 이 채점자에게 맡기기 어렵습니다.
+- **흔들리는 판정이 있습니다.** JUDGE-020은 5번 중 3번은 불합격, 2번은 합격이었습니다. 한 번만 채점했다면 합격으로 나왔을 수도 있습니다.
+- **사람의 채점도 틀릴 수 있습니다.** 처음 채점 중 3개가 운영 정책과 어긋나, LLM의 채점을 받기 전에 다시 확인해 고쳤습니다. 처음 채점을 그대로 썼다면 일치율은 80%(16/20)로, 채점자의 잘못처럼 보였을 것입니다. 처음과 최종 채점은 데이터셋에 모두 남겨 두었습니다.
+
+**한계:** 답변이 20개이고 채점한 사람이 한 명입니다. 95%는 이 데이터에서의 결과이며, 실제 상담에 쓰려면 더 많은 답변과 여러 사람의 채점이 필요합니다.
+
+```bash
+python judge_evaluation.py   # 저장된 채점과 사람의 채점 비교, API 호출 없음
+```
+
 ## 회귀 판정 기준
 
-`baselines/`의 결과가 비교 기준입니다. 키워드 분류기는 `intent_baseline.json`, LLM은 `llm_baseline.json`을 씁니다. PR과 main push마다 CI가 현재 결과를 이 기준과 비교합니다.
+`baselines/`의 결과가 비교 기준입니다. 키워드 분류기는 `intent_baseline.json`, LLM 분류기는 `llm_baseline.json`, LLM 채점자는 `judge_baseline.json`을 씁니다. PR과 main push마다 CI가 현재 결과를 이 기준과 비교합니다.
 
 | 상태 | 뜻 | CI |
 |---|---|---|
@@ -98,7 +125,7 @@ python regression_gate.py --previous baselines/llm_baseline.json --current resul
 - [x] Dataset-driven evaluation
 - [x] LLM evaluation
 - [ ] RAG evaluation
-- [ ] LLM-as-a-Judge
+- [x] LLM-as-a-Judge
 - [ ] Agent evaluation
 - [x] Regression testing
 - [x] CI quality gate

@@ -5,22 +5,42 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+import judge_evaluation
+import llm_classifier
+import llm_evaluation
+import llm_judge
 from evaluation_runner import load_cases
-from llm_classifier import MODEL, classify_with_llm, prompt_fingerprint
-from llm_evaluation import RECORDING_PATH, load_recording
+from llm_evaluation import load_recording
 
+# 무엇을 기록할지에 따라 질문, 호출 함수, 저장 위치가 달라집니다.
+TARGETS = {
+    "intent": {
+        "load_cases": load_cases,
+        "ask": llm_classifier.classify_with_llm,
+        "model": llm_classifier.MODEL,
+        "fingerprint": llm_classifier.prompt_fingerprint,
+        "output": llm_evaluation.RECORDING_PATH,
+    },
+    "judge": {
+        "load_cases": judge_evaluation.load_judge_inputs,
+        "ask": llm_judge.judge_with_llm,
+        "model": llm_judge.MODEL,
+        "fingerprint": llm_judge.prompt_fingerprint,
+        "output": judge_evaluation.RECORDING_PATH,
+    },
+}
 
 # 서버 혼잡(503)이나 분당 한도(429)는 최대 2분 간격으로 늘려 가며 기다립니다.
 RETRY_OPTIONS = {"attempts": 12, "initial_delay": 5, "max_delay": 120}
 
 
-def start_recording(cases, runs, previous=None):
+def start_recording(cases, runs, model, fingerprint, previous=None):
     """중단된 기록이 지금의 프롬프트와 문의로 받은 것이면 이어서 기록합니다."""
     saved = {}
 
     if (
         previous
-        and previous["prompt_fingerprint"] == prompt_fingerprint()
+        and previous["prompt_fingerprint"] == fingerprint
         and previous["runs"] == runs
         and any(len(item["answers"]) < runs for item in previous["responses"])
     ):
@@ -30,8 +50,8 @@ def start_recording(cases, runs, previous=None):
         }
 
     return {
-        "model": MODEL,
-        "prompt_fingerprint": prompt_fingerprint(),
+        "model": model,
+        "prompt_fingerprint": fingerprint,
         "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "runs": runs,
         "responses": [
@@ -45,7 +65,7 @@ def start_recording(cases, runs, previous=None):
     }
 
 
-def record(client, recording, interval, save, sleep=time.sleep):
+def record(client, ask, recording, interval, save, sleep=time.sleep):
     """
     모든 케이스를 한 번씩 도는 것을 반복하고, 응답을 받을 때마다 저장합니다.
 
@@ -62,10 +82,14 @@ def record(client, recording, interval, save, sleep=time.sleep):
                 sleep(interval)
             first = False
 
-            answer = classify_with_llm(client, item["input"])
+            answer = ask(client, item["input"])
             item["answers"].append(answer)
             save(recording)
-            print(f"run {run + 1} {item['id']} {answer}", flush=True)
+            print(
+                f"run {run + 1} {item['id']} "
+                f"{json.dumps(answer, ensure_ascii=False)}",
+                flush=True,
+            )
 
 
 def save_recording(recording, path):
@@ -78,6 +102,7 @@ def save_recording(recording, path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--target", choices=TARGETS, default="intent")
     parser.add_argument("--runs", type=int, default=5)
     parser.add_argument(
         "--interval",
@@ -85,23 +110,32 @@ def main():
         default=6.5,
         help="호출 간격(초). 무료 한도인 분당 10회를 넘지 않게 합니다.",
     )
-    parser.add_argument("--output", type=Path, default=RECORDING_PATH)
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    target = TARGETS[args.target]
+    output = args.output or target["output"]
 
     from google import genai
 
-    previous = load_recording(args.output) if args.output.exists() else None
-    recording = start_recording(load_cases(), args.runs, previous)
+    previous = load_recording(output) if output.exists() else None
+    recording = start_recording(
+        target["load_cases"](),
+        args.runs,
+        target["model"],
+        target["fingerprint"](),
+        previous,
+    )
     client = genai.Client(http_options={"retry_options": RETRY_OPTIONS})
 
     record(
         client,
+        target["ask"],
         recording,
         args.interval,
-        save=lambda current: save_recording(current, args.output),
+        save=lambda current: save_recording(current, output),
     )
 
-    print(f"Recorded: {args.output}")
+    print(f"Recorded: {output}")
 
 
 if __name__ == "__main__":

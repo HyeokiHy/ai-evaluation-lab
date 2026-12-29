@@ -26,12 +26,12 @@ def load_recording(path=RECORDING_PATH):
         return json.load(file)
 
 
-def find_stale(recording, cases):
+def find_stale(recording, cases, fingerprint):
     """저장된 응답이 지금의 프롬프트와 데이터셋으로 받은 것인지 확인합니다."""
     problems = []
 
-    if recording["prompt_fingerprint"] != prompt_fingerprint():
-        problems.append("프롬프트, 모델 또는 의도 목록이 바뀌었습니다.")
+    if recording["prompt_fingerprint"] != fingerprint:
+        problems.append("프롬프트나 모델이 바뀌었습니다.")
 
     recorded = {item["id"]: item for item in recording["responses"]}
 
@@ -133,7 +133,7 @@ def build_comparison(keyword_results, llm_results, recording):
 def main():
     cases = load_cases()
     recording = load_recording()
-    problems = find_stale(recording, cases)
+    problems = find_stale(recording, cases, prompt_fingerprint())
 
     if problems:
         print("저장된 응답이 현재 코드와 맞지 않습니다. LLM recording을 다시 실행하세요.")
