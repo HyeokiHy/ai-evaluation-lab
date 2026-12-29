@@ -10,8 +10,10 @@ EVALUATORS = {
     "exact_match": evaluate_exact_match,
 }
 
+BASE_DIR = Path(__file__).resolve().parent
+
 def load_cases():
-    dataset_path = Path("datasets") / "intent_cases.json"
+    dataset_path = BASE_DIR / "datasets" / "intent_cases.json"
 
     with open(dataset_path, encoding="utf-8") as file:
         return json.load(file)
@@ -20,7 +22,8 @@ def save_results(summary, results):
     timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
 
     result_path = (
-            Path("results")
+            BASE_DIR
+            / "results"
             / f"evaluation_result_{timestamp}.json")
 
     result_path.parent.mkdir(exist_ok=True)

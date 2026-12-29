@@ -27,7 +27,7 @@ def compare_results(previous_results, current_results):
             comparison.append(
                 {
                     "id": current_id,
-                    "status": "new",
+                    "status": "new" if current["passed"] else "new_failed",
                 }
             )
             continue
