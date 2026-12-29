@@ -3,6 +3,8 @@ def classify_intent(text: str) -> str:
         "refund": ["환불"],
         "delivery": ["배송", "택배"],
         "account": ["비밀번호"],
+        "change": ["교환"],
+        "cancel": ["취소"],
     }
     matched_intents = []
 
