@@ -11,6 +11,7 @@ from llm_evaluation import (
     find_stale,
     load_recording,
 )
+from llm_classifier import classify_with_llm
 from record_llm_responses import record, start_recording
 
 CASE = {
@@ -64,7 +65,9 @@ def test_parse_answer(text, expected):
 
 
 def test_fresh_recording_has_no_problem():
-    assert find_stale(make_recording(["delivery"] * 5), [CASE]) == []
+    assert find_stale(
+        make_recording(["delivery"] * 5), [CASE], prompt_fingerprint()
+    ) == []
 
 
 @pytest.mark.parametrize(
@@ -78,7 +81,7 @@ def test_fresh_recording_has_no_problem():
     ids=["prompt_changed", "input_changed", "case_added", "answer_missing"],
 )
 def test_stale_recording_is_detected(recording, case):
-    assert len(find_stale(recording, [case])) == 1
+    assert len(find_stale(recording, [case], prompt_fingerprint())) == 1
 
 
 def test_prompt_does_not_contain_dataset_inputs():
@@ -91,7 +94,7 @@ def test_prompt_does_not_contain_dataset_inputs():
 def test_committed_recording_matches_dataset():
     recording = load_recording()
 
-    assert find_stale(recording, load_cases()) == []
+    assert find_stale(recording, load_cases(), prompt_fingerprint()) == []
     assert {
         answer for item in recording["responses"] for answer in item["answers"]
     } <= {*INTENTS, "invalid"}
@@ -114,16 +117,23 @@ def make_client(generate_content):
     )
 
 
+def start(runs, previous=None):
+    return start_recording(
+        [CASE], runs, "test-model", prompt_fingerprint(), previous
+    )
+
+
 def always_delivery(**_):
     return SimpleNamespace(text='{"intent": "delivery"}')
 
 
 def test_record_repeats_every_case_with_interval():
     waits = []
-    recording = start_recording([CASE], runs=5)
+    recording = start(runs=5)
 
     record(
         make_client(always_delivery),
+        classify_with_llm,
         recording,
         interval=6.5,
         save=lambda _: None,
@@ -138,21 +148,29 @@ def test_api_error_is_not_recorded_as_wrong_answer():
     def fail(**_):
         raise ConnectionError("api down")
 
-    recording = start_recording([CASE], runs=1)
+    recording = start(runs=1)
 
     with pytest.raises(ConnectionError):
-        record(make_client(fail), recording, interval=0, save=lambda _: None)
+        record(
+            make_client(fail),
+            classify_with_llm,
+            recording,
+            interval=0,
+            save=lambda _: None,
+        )
 
     assert recording["responses"][0]["answers"] == []
 
 
 def test_interrupted_recording_is_resumed():
-    recording = start_recording(
-        [CASE], runs=5, previous=make_recording(["refund"] * 2)
-    )
+    recording = start(runs=5, previous=make_recording(["refund"] * 2))
 
     record(
-        make_client(always_delivery), recording, interval=0, save=lambda _: None
+        make_client(always_delivery),
+        classify_with_llm,
+        recording,
+        interval=0,
+        save=lambda _: None,
     )
 
     assert recording["responses"][0]["answers"] == ["refund"] * 2 + ["delivery"] * 3
@@ -167,6 +185,6 @@ def test_interrupted_recording_is_resumed():
     ids=["already_complete", "prompt_changed"],
 )
 def test_recording_starts_over(previous):
-    recording = start_recording([CASE], runs=5, previous=previous)
+    recording = start(runs=5, previous=previous)
 
     assert recording["responses"][0]["answers"] == []

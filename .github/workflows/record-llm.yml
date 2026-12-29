@@ -4,6 +4,11 @@ name: LLM recording
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: 무엇을 기록할지 (intent는 의도 분류, judge는 상담 답변 채점)
+        type: choice
+        options: [intent, judge]
+        default: intent
       runs:
         description: 케이스마다 반복할 횟수
         default: '5'
@@ -29,14 +34,13 @@ jobs:
       - name: Record responses
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TARGET: ${{ inputs.target }}
           RUNS: ${{ inputs.runs }}
-        run: python record_llm_responses.py --runs "$RUNS"
-      - name: Compare with keyword classifier
-        run: python llm_evaluation.py
+        run: python record_llm_responses.py --target "$TARGET" --runs "$RUNS"
       # 중단되어도 받은 응답은 남긴다. 레포에 커밋하고 다시 실행하면 이어서 기록한다.
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: gemini-intent-recording
-          path: recordings/gemini_intent.json
+          name: gemini-${{ inputs.target }}-recording
+          path: recordings/gemini_${{ inputs.target }}.json
           if-no-files-found: error
