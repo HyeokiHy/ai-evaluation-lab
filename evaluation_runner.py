@@ -43,6 +43,23 @@ def save_results(summary, results):
 
     return result_path
 
+def summarize_by_type(results):
+    """전체 정확도에 가려지는 약점이 보이도록 유형별로 통과 수를 셉니다."""
+    by_type = {}
+
+    for result in results:
+        counts = by_type.setdefault(
+            result.get("type", "unclassified"),
+            {"total": 0, "passed": 0},
+        )
+        counts["total"] += 1
+        counts["passed"] += result["passed"]
+
+    for counts in by_type.values():
+        counts["accuracy"] = counts["passed"] / counts["total"]
+
+    return by_type
+
 def run_evaluation():
     cases = load_cases()
 
@@ -64,6 +81,7 @@ def run_evaluation():
         results.append(
             {
                 "id": case["id"],
+                "type": case["type"],
                 "input": case["input"],
                 "expected": expected,
                 "actual": actual,
@@ -91,6 +109,7 @@ def run_evaluation():
         "passed": passed,
         "failed": failed,
         "accuracy": accuracy,
+        "by_type": summarize_by_type(results),
     }
 
     result_path = save_results(summary, results)
@@ -100,6 +119,11 @@ def run_evaluation():
     print(f"Passed : {passed}")
     print(f"Failed : {failed}")
     print(f"Accuracy : {accuracy:.2%}")
+    for case_type, counts in summary["by_type"].items():
+        print(
+            f"  {case_type:<13}: {counts['passed']}/{counts['total']} "
+            f"({counts['accuracy']:.0%})"
+        )
     print(f"Result : {result_path}")
 
     return results

@@ -4,7 +4,7 @@ import os
 import sys
 from pathlib import Path
 
-from evaluation_runner import run_evaluation
+from evaluation_runner import run_evaluation, summarize_by_type
 from regression_detector import compare_results
 
 BASELINE_PATH = (
@@ -51,6 +51,18 @@ def build_report(previous_results, current_results, comparison):
         "",
         f"- Result: {'FAILED' if blocking else 'PASSED'}",
         f"- Passed: {passed}/{len(current_results)}",
+        "",
+        "| Type | Passed | Accuracy |",
+        "|---|---|---|",
+    ]
+
+    for case_type, counts in summarize_by_type(current_results).items():
+        lines.append(
+            f"| {case_type} | {counts['passed']}/{counts['total']} "
+            f"| {counts['accuracy']:.0%} |"
+        )
+
+    lines += [
         "",
         "| ID | Status | Expected | Previous | Current |",
         "|---|---|---|---|---|",
