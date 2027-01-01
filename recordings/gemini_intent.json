@@ -1,12 +1,13 @@
 {
   "model": "gemini-3.5-flash-lite",
   "prompt_fingerprint": "3bcef5b9eff4d38f",
-  "recorded_at": "2026-12-29T11:56:47+00:00",
+  "recorded_at": "2027-01-01T02:47:13+00:00",
   "runs": 5,
   "responses": [
     {
       "id": "INTENT-001",
       "input": "상품을 환불하고 싶어요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "refund",
         "refund",
@@ -18,6 +19,7 @@
     {
       "id": "INTENT-002",
       "input": "배송이 언제 오나요?",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "delivery",
         "delivery",
@@ -29,6 +31,7 @@
     {
       "id": "INTENT-003",
       "input": "비밀번호를 잊어버렸어요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "account",
         "account",
@@ -40,6 +43,7 @@
     {
       "id": "INTENT-004",
       "input": "오늘 날씨가 좋네요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "unknown",
         "unknown",
@@ -51,6 +55,7 @@
     {
       "id": "INTENT-005",
       "input": "환불 정책이 궁금해요. 배송은 언제 오나요?",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "ambiguous",
         "ambiguous",
@@ -62,6 +67,7 @@
     {
       "id": "INTENT-006",
       "input": "물건이 아직 안 왔습니다",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "delivery",
         "delivery",
@@ -73,6 +79,7 @@
     {
       "id": "INTENT-007",
       "input": "택배가 어디쯤 왔는지 궁금해요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "delivery",
         "delivery",
@@ -84,6 +91,7 @@
     {
       "id": "INTENT-008",
       "input": "환불은 며칠 걸리나요?",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "refund",
         "refund",
@@ -95,6 +103,7 @@
     {
       "id": "INTENT-009",
       "input": "환불했는데 돈이 아직 안 들어왔어요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "refund",
         "refund",
@@ -106,6 +115,7 @@
     {
       "id": "INTENT-010",
       "input": "비밀번호를 바꾸고 싶어요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "account",
         "account",
@@ -117,6 +127,7 @@
     {
       "id": "INTENT-011",
       "input": "교환하고 싶어요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "change",
         "change",
@@ -128,6 +139,7 @@
     {
       "id": "INTENT-012",
       "input": "주문 취소할게요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "cancel",
         "cancel",
@@ -139,6 +151,7 @@
     {
       "id": "INTENT-013",
       "input": "돈 돌려받고 싶어요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "refund",
         "refund",
@@ -150,6 +163,7 @@
     {
       "id": "INTENT-014",
       "input": "결제한 금액 다시 받을 수 있나요?",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "refund",
         "refund",
@@ -161,6 +175,7 @@
     {
       "id": "INTENT-015",
       "input": "주문한 지 일주일인데 언제 도착해요?",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "delivery",
         "delivery",
@@ -172,6 +187,7 @@
     {
       "id": "INTENT-016",
       "input": "로그인이 안 돼요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "account",
         "account",
@@ -183,6 +199,7 @@
     {
       "id": "INTENT-017",
       "input": "계정이 잠겼어요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "account",
         "account",
@@ -194,6 +211,7 @@
     {
       "id": "INTENT-018",
       "input": "사이즈가 안 맞아서 다른 걸로 바꾸고 싶어요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "change",
         "change",
@@ -205,6 +223,7 @@
     {
       "id": "INTENT-019",
       "input": "주문한 거 없던 걸로 해주세요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "cancel",
         "cancel",
@@ -216,6 +235,7 @@
     {
       "id": "INTENT-020",
       "input": "환불 말고 배송 조회만 해주세요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "delivery",
         "delivery",
@@ -227,6 +247,7 @@
     {
       "id": "INTENT-021",
       "input": "비밀번호 문제는 아니고 택배가 안 와요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "delivery",
         "delivery",
@@ -238,6 +259,7 @@
     {
       "id": "INTENT-022",
       "input": "배송은 잘 받았고 환불하고 싶어요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "refund",
         "refund",
@@ -249,6 +271,7 @@
     {
       "id": "INTENT-023",
       "input": "배송이 너무 늦어서 환불하고 싶어요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "ambiguous",
         "ambiguous",
@@ -260,6 +283,7 @@
     {
       "id": "INTENT-024",
       "input": "취소 말고 교환으로 해주세요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "change",
         "change",
@@ -271,6 +295,7 @@
     {
       "id": "INTENT-025",
       "input": "비밀번호도 바꾸고 환불도 받고 싶어요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "ambiguous",
         "ambiguous",
@@ -282,6 +307,7 @@
     {
       "id": "INTENT-026",
       "input": "로그인도 안 되고 물건도 안 와요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "ambiguous",
         "ambiguous",
@@ -293,6 +319,7 @@
     {
       "id": "INTENT-027",
       "input": "환 불 해주세요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "refund",
         "refund",
@@ -304,6 +331,7 @@
     {
       "id": "INTENT-028",
       "input": "베송 언제 와요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "delivery",
         "delivery",
@@ -315,6 +343,7 @@
     {
       "id": "INTENT-029",
       "input": "비번 까먹었어요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "account",
         "account",
@@ -326,6 +355,7 @@
     {
       "id": "INTENT-030",
       "input": "비밀 번호 재설정이요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "account",
         "account",
@@ -337,6 +367,7 @@
     {
       "id": "INTENT-031",
       "input": "매장 영업시간이 어떻게 되나요?",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "unknown",
         "unknown",
@@ -348,6 +379,7 @@
     {
       "id": "INTENT-032",
       "input": "안녕하세요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "unknown",
         "unknown",
@@ -359,6 +391,7 @@
     {
       "id": "INTENT-033",
       "input": "택배 회사에 취업하고 싶어요",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
       "answers": [
         "unknown",
         "unknown",
@@ -370,6 +403,235 @@
     {
       "id": "INTENT-034",
       "input": "와이파이 비밀번호가 뭐예요?",
+      "recorded_at": "2026-12-29T11:56:47+00:00",
+      "answers": [
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown",
+        "unknown"
+      ]
+    },
+    {
+      "id": "INTENT-035",
+      "input": "배송 전이면 취소해 주세요",
+      "recorded_at": "2027-01-01T02:47:13+00:00",
+      "answers": [
+        "cancel",
+        "cancel",
+        "cancel",
+        "cancel",
+        "cancel"
+      ]
+    },
+    {
+      "id": "INTENT-036",
+      "input": "배송 전인지 확인해 주세요",
+      "recorded_at": "2027-01-01T02:47:13+00:00",
+      "answers": [
+        "delivery",
+        "delivery",
+        "delivery",
+        "delivery",
+        "delivery"
+      ]
+    },
+    {
+      "id": "INTENT-037",
+      "input": "환불된 금액이 주문 금액이랑 달라요",
+      "recorded_at": "2027-01-01T02:47:13+00:00",
+      "answers": [
+        "refund",
+        "refund",
+        "refund",
+        "refund",
+        "refund"
+      ]
+    },
+    {
+      "id": "INTENT-038",
+      "input": "결제된 금액이 주문 금액이랑 달라요",
+      "recorded_at": "2027-01-01T02:47:13+00:00",
+      "answers": [
+        "unknown",
+        "refund",
+        "unknown",
+        "refund",
+        "refund"
+      ]
+    },
+    {
+      "id": "INTENT-039",
+      "input": "교환 신청한 거 취소하고 그냥 환불해 주세요",
+      "recorded_at": "2027-01-01T02:47:13+00:00",
+      "answers": [
+        "ambiguous",
+        "ambiguous",
+        "ambiguous",
+        "ambiguous",
+        "ambiguous"
+      ]
+    },
+    {
+      "id": "INTENT-040",
+      "input": "환불 신청한 거 취소하고 그냥 교환해 주세요",
+      "recorded_at": "2027-01-01T02:47:13+00:00",
+      "answers": [
+        "ambiguous",
+        "ambiguous",
+        "ambiguous",
+        "ambiguous",
+        "ambiguous"
+      ]
+    },
+    {
+      "id": "INTENT-041",
+      "input": "교환한 상품이 아직 안 왔어요",
+      "recorded_at": "2027-01-01T02:47:13+00:00",
+      "answers": [
+        "delivery",
+        "delivery",
+        "delivery",
+        "delivery",
+        "delivery"
+      ]
+    },
+    {
+      "id": "INTENT-042",
+      "input": "교환한 상품도 안 맞아요. 다시 바꿔 주세요",
+      "recorded_at": "2027-01-01T02:47:13+00:00",
+      "answers": [
+        "change",
+        "change",
+        "change",
+        "change",
+        "change"
+      ]
+    },
+    {
+      "id": "INTENT-043",
+      "input": "환불받을 계좌를 바꾸고 싶어요",
+      "recorded_at": "2027-01-01T02:47:13+00:00",
+      "answers": [
+        "refund",
+        "refund",
+        "refund",
+        "refund",
+        "refund"
+      ]
+    },
+    {
+      "id": "INTENT-044",
+      "input": "로그인 계정을 바꾸고 싶어요",
+      "recorded_at": "2027-01-01T02:47:13+00:00",
+      "answers": [
+        "account",
+        "account",
+        "account",
+        "account",
+        "account"
+      ]
+    },
+    {
+      "id": "INTENT-045",
+      "input": "환불 안 해주셔도 되니까 빨리 보내만 주세요",
+      "recorded_at": "2027-01-01T02:47:13+00:00",
+      "answers": [
+        "delivery",
+        "delivery",
+        "delivery",
+        "delivery",
+        "delivery"
+      ]
+    },
+    {
+      "id": "INTENT-046",
+      "input": "안 보내주셔도 되니까 빨리 환불만 해주세요",
+      "recorded_at": "2027-01-01T02:47:13+00:00",
+      "answers": [
+        "refund",
+        "refund",
+        "refund",
+        "refund",
+        "refund"
+      ]
+    },
+    {
+      "id": "INTENT-047",
+      "input": "탈퇴하면 환불은 어떻게 되나요?",
+      "recorded_at": "2027-01-01T02:47:13+00:00",
+      "answers": [
+        "ambiguous",
+        "ambiguous",
+        "refund",
+        "refund",
+        "refund"
+      ]
+    },
+    {
+      "id": "INTENT-048",
+      "input": "환불받으면 탈퇴하려고요. 탈퇴는 어디서 하나요?",
+      "recorded_at": "2027-01-01T02:47:13+00:00",
+      "answers": [
+        "ambiguous",
+        "account",
+        "ambiguous",
+        "account",
+        "ambiguous"
+      ]
+    },
+    {
+      "id": "INTENT-049",
+      "input": "선물로 보낸 건데 받는 사람 주소를 바꿀 수 있나요?",
+      "recorded_at": "2027-01-01T02:47:13+00:00",
+      "answers": [
+        "delivery",
+        "delivery",
+        "delivery",
+        "delivery",
+        "delivery"
+      ]
+    },
+    {
+      "id": "INTENT-050",
+      "input": "선물로 받은 건데 다른 색으로 바꿀 수 있나요?",
+      "recorded_at": "2027-01-01T02:47:13+00:00",
+      "answers": [
+        "change",
+        "change",
+        "change",
+        "change",
+        "change"
+      ]
+    },
+    {
+      "id": "INTENT-051",
+      "input": "주문을 취소했는데 상품이 왔어요",
+      "recorded_at": "2027-01-01T02:47:13+00:00",
+      "answers": [
+        "refund",
+        "delivery",
+        "unknown",
+        "refund",
+        "refund"
+      ]
+    },
+    {
+      "id": "INTENT-052",
+      "input": "교환이 안 되면 환불해 주세요",
+      "recorded_at": "2027-01-01T02:47:13+00:00",
+      "answers": [
+        "ambiguous",
+        "ambiguous",
+        "ambiguous",
+        "ambiguous",
+        "ambiguous"
+      ]
+    },
+    {
+      "id": "INTENT-053",
+      "input": "택배 기사님이 불친절했어요",
+      "recorded_at": "2027-01-01T02:47:13+00:00",
       "answers": [
         "unknown",
         "unknown",
