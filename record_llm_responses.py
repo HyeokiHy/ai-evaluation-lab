@@ -35,34 +35,58 @@ RETRY_OPTIONS = {"attempts": 12, "initial_delay": 5, "max_delay": 120}
 
 
 def start_recording(cases, runs, model, fingerprint, previous=None):
-    """중단된 기록이 지금의 프롬프트와 문의로 받은 것이면 이어서 기록합니다."""
+    """
+    프롬프트가 그대로면 이미 받은 응답은 두고, 모자란 응답만 새로 받습니다.
+
+    API 호출을 줄이기 위해서입니다. 모자란 응답이 없으면 전부 다시 받습니다.
+    """
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     saved = {}
 
     if (
         previous
         and previous["prompt_fingerprint"] == fingerprint
         and previous["runs"] == runs
-        and any(len(item["answers"]) < runs for item in previous["responses"])
     ):
         saved = {
-            (item["id"], item["input"]): item["answers"]
-            for item in previous["responses"]
+            (item["id"], item["input"]): item for item in previous["responses"]
         }
+
+    responses = []
+
+    for case in cases:
+        item = saved.get((case["id"], case["input"]), {})
+        responses.append(
+            {
+                "id": case["id"],
+                "input": case["input"],
+                # 응답을 받은 날이 다르면 그 사이 모델이 바뀌었을 수 있어 따로 남깁니다.
+                "recorded_at": item.get("recorded_at", previous["recorded_at"])
+                if item.get("answers")
+                else now,
+                "answers": list(item.get("answers", [])),
+            }
+        )
+
+    if all(len(item["answers"]) >= runs for item in responses):
+        for item in responses:
+            item["recorded_at"] = now
+            item["answers"] = []
 
     return {
         "model": model,
         "prompt_fingerprint": fingerprint,
-        "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "recorded_at": now,
         "runs": runs,
-        "responses": [
-            {
-                "id": case["id"],
-                "input": case["input"],
-                "answers": list(saved.get((case["id"], case["input"]), [])),
-            }
-            for case in cases
-        ],
+        "responses": responses,
     }
+
+
+def count_calls(recording):
+    return sum(
+        recording["runs"] - len(item["answers"])
+        for item in recording["responses"]
+    )
 
 
 def record(client, ask, recording, interval, save, sleep=time.sleep):
@@ -111,11 +135,14 @@ def main():
         help="호출 간격(초). 무료 한도인 분당 10회를 넘지 않게 합니다.",
     )
     parser.add_argument("--output", type=Path)
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="API를 부르지 않고 몇 번 호출할지만 보여줍니다.",
+    )
     args = parser.parse_args()
     target = TARGETS[args.target]
     output = args.output or target["output"]
-
-    from google import genai
 
     previous = load_recording(output) if output.exists() else None
     recording = start_recording(
@@ -125,6 +152,14 @@ def main():
         target["fingerprint"](),
         previous,
     )
+    calls = count_calls(recording)
+    print(f"API calls: {calls} (약 {calls * args.interval / 60:.0f}분 이상)")
+
+    if args.dry_run:
+        return
+
+    from google import genai
+
     client = genai.Client(http_options={"retry_options": RETRY_OPTIONS})
 
     record(

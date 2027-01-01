@@ -10,6 +10,7 @@ from evaluation_runner import (
     evaluate_cases,
     load_cases,
     summarize_by_type,
+    summarize_pairs,
 )
 from intent_classifier import classify_intent
 from llm_classifier import prompt_fingerprint
@@ -63,6 +64,7 @@ def evaluate_recording(recording, cases, threshold=PASS_THRESHOLD):
             {
                 "id": case["id"],
                 "type": case["type"],
+                **({"pair": case["pair"]} if "pair" in case else {}),
                 "input": case["input"],
                 "expected": case["expected"],
                 "actual": Counter(answers).most_common(1)[0][0],
@@ -102,6 +104,13 @@ def build_comparison(keyword_results, llm_results, recording):
     lines.append(
         f"| **total** | {sum(r['passed'] for r in keyword_results)}/{total} "
         f"| {sum(r['passed'] for r in llm_results)}/{total} |"
+    )
+
+    keyword_pairs = summarize_pairs(keyword_results)
+    llm_pairs = summarize_pairs(llm_results)
+    lines.append(
+        f"| 두 문장을 모두 맞힌 쌍 | {keyword_pairs['passed']}/{keyword_pairs['total']} "
+        f"| {llm_pairs['passed']}/{llm_pairs['total']} |"
     )
 
     keyword_passed = {r["id"]: r["passed"] for r in keyword_results}

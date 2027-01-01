@@ -1,4 +1,4 @@
-from evaluation_runner import summarize_by_type
+from evaluation_runner import summarize_by_type, summarize_pairs
 
 
 def test_summarize_by_type_separates_weak_type():
@@ -20,3 +20,17 @@ def test_summarize_by_type_accepts_results_without_type():
     assert summarize_by_type([{"passed": True}]) == {
         "unclassified": {"total": 1, "passed": 1, "accuracy": 1.0},
     }
+
+
+def test_pair_passes_only_when_both_sentences_pass():
+    results = [
+        {"pair": "P1", "passed": True},
+        {"pair": "P1", "passed": True},
+        {"pair": "P2", "passed": True},
+        {"pair": "P2", "passed": False},
+        {"pair": "P3", "passed": False},
+        {"pair": "P3", "passed": False},
+        {"passed": True},
+    ]
+
+    assert summarize_pairs(results) == {"total": 3, "passed": 1}

@@ -12,7 +12,7 @@ from llm_evaluation import (
     load_recording,
 )
 from llm_classifier import classify_with_llm
-from record_llm_responses import record, start_recording
+from record_llm_responses import count_calls, record, start_recording
 
 CASE = {
     "id": "A",
@@ -188,3 +188,34 @@ def test_recording_starts_over(previous):
     recording = start(runs=5, previous=previous)
 
     assert recording["responses"][0]["answers"] == []
+
+
+def test_only_new_case_is_called():
+    """케이스를 추가해도 이미 받은 응답은 다시 호출하지 않습니다."""
+    previous = make_recording(["refund"] * 5)
+    new_case = {**CASE, "id": "B", "input": "새 문의"}
+
+    recording = start_recording(
+        [CASE, new_case], 5, "test-model", prompt_fingerprint(), previous
+    )
+    old, new = recording["responses"]
+
+    assert count_calls(recording) == 5
+    assert old["answers"] == ["refund"] * 5
+    assert old["recorded_at"] == previous["recorded_at"]
+    assert new["answers"] == []
+    assert new["recorded_at"] == recording["recorded_at"]
+
+
+def test_changed_input_is_called_again():
+    changed = {**CASE, "input": "바뀐 문의"}
+
+    recording = start_recording(
+        [changed],
+        5,
+        "test-model",
+        prompt_fingerprint(),
+        make_recording(["refund"] * 5),
+    )
+
+    assert count_calls(recording) == 5
