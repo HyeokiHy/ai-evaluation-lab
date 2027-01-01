@@ -55,6 +55,8 @@ def evaluate_judge(recording, cases):
                     (a["reason"] for a in answers if a["verdict"] == judge), ""
                 ),
                 "human_reason": case["human"].get("reason", ""),
+                "pass_rate": sum(a["verdict"] == human for a in answers)
+                / len(answers),
                 "passed": judge == human,
             }
         )
@@ -136,7 +138,15 @@ def main():
 
     RESULT_PATH.parent.mkdir(exist_ok=True)
     with open(RESULT_PATH, "w", encoding="utf-8") as file:
-        json.dump({"results": results}, file, ensure_ascii=False, indent=2)
+        json.dump(
+            {
+                "settings": {"verdict": "majority", "runs": recording["runs"]},
+                "results": results,
+            },
+            file,
+            ensure_ascii=False,
+            indent=2,
+        )
 
     report = build_report(results, recording)
     print(report)

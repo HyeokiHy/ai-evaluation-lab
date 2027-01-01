@@ -7,6 +7,20 @@ def detect_status(previous_passed: bool, current_passed: bool) -> str:
 
     return "unchanged"
 
+def is_case_changed(previous, current):
+    """정답이나 문의가 바뀐 케이스는 이전 결과와 비교할 수 없습니다."""
+    return any(
+        previous.get(key) != current.get(key)
+        for key in ("input", "expected", "evaluator")
+    )
+
+def is_weakened(previous, current):
+    """여러 번 돌린 결과에서 맞힌 비율이 떨어졌는지 봅니다."""
+    if "pass_rate" not in previous or "pass_rate" not in current:
+        return False
+
+    return current["pass_rate"] < previous["pass_rate"]
+
 def compare_results(previous_results, current_results):
     comparison = []
 
@@ -38,6 +52,11 @@ def compare_results(previous_results, current_results):
                 previous["passed"],
                 current["passed"],
         )
+
+        if status != "regression" and is_case_changed(previous, current):
+            status = "changed"
+        elif status == "unchanged" and is_weakened(previous, current):
+            status = "weakened"
 
         comparison.append(
             {
