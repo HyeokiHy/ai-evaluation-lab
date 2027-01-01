@@ -1,4 +1,8 @@
 {
+  "settings": {
+    "pass_threshold": 0.8,
+    "runs": 5
+  },
   "results": [
     {
       "id": "INTENT-001",

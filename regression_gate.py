@@ -14,20 +14,78 @@ BASELINE_PATH = (
 )
 
 # 이 상태가 하나라도 있으면 CI를 실패시킵니다.
-BLOCKING_STATUSES = {"regression", "removed"}
+# new와 changed는 나빠진 것은 아니지만, 기준 결과에 없으면 이후의 회귀를 잡을 수 없습니다.
+BLOCKING_STATUSES = {"regression", "removed", "new", "new_failed", "changed"}
+
+# 반복 실행한 평가에서 맞힌 비율의 평균이 이만큼 떨어지면 실패입니다.
+# 케이스 하나가 한 번 더 틀리는 정도는 LLM의 흔들림으로 봅니다.
+MAX_PASS_RATE_DROP = 0.05
 
 
-def load_results(path):
+def load_report(path):
     with open(path, encoding="utf-8") as file:
-        return json.load(file)["results"]
+        return json.load(file)
 
 
-def save_baseline(results, path=BASELINE_PATH):
+def save_baseline(report, path=BASELINE_PATH):
     path.parent.mkdir(exist_ok=True)
 
+    baseline = {
+        "settings": report.get("settings", {}),
+        "results": report["results"],
+    }
+
     with open(path, "w", encoding="utf-8") as file:
-        json.dump({"results": results}, file, ensure_ascii=False, indent=2)
+        json.dump(baseline, file, ensure_ascii=False, indent=2)
         file.write("\n")
+
+
+def mean_pass_rates(previous_results, current_results):
+    """양쪽에 모두 있는 케이스의 평균 정답률을 구합니다. 반복 실행이 아니면 None입니다."""
+    previous_rates = {
+        result["id"]: result["pass_rate"]
+        for result in previous_results
+        if "pass_rate" in result
+    }
+    pairs = [
+        (previous_rates[result["id"]], result["pass_rate"])
+        for result in current_results
+        if "pass_rate" in result and result["id"] in previous_rates
+    ]
+
+    if not pairs:
+        return None
+
+    previous, current = zip(*pairs)
+
+    return sum(previous) / len(pairs), sum(current) / len(pairs)
+
+
+def find_problems(previous_report, current_report, comparison):
+    """CI를 실패시킬 이유를 사람이 읽을 수 있는 문장으로 모읍니다."""
+    problems = [
+        f"{item['id']}: {item['status']}" for item in find_blocking(comparison)
+    ]
+
+    previous_settings = previous_report.get("settings", {})
+    current_settings = current_report.get("settings", {})
+
+    if previous_settings != current_settings:
+        problems.append(
+            f"평가 기준이 바뀌었습니다: {previous_settings} -> {current_settings}"
+        )
+
+    rates = mean_pass_rates(
+        previous_report["results"], current_report["results"]
+    )
+
+    # 0.95는 정확히 표현되지 않는 소수라 반올림한 뒤 비교합니다.
+    if rates and round(rates[0] - rates[1], 6) >= MAX_PASS_RATE_DROP:
+        problems.append(
+            f"평균 정답률이 떨어졌습니다: {rates[0]:.1%} -> {rates[1]:.1%}"
+        )
+
+    return problems
 
 
 def find_blocking(comparison):
@@ -38,19 +96,36 @@ def find_blocking(comparison):
     ]
 
 
-def build_report(previous_results, current_results, comparison):
+def build_report(previous_report, current_report, comparison, problems):
     """비교 결과를 터미널과 GitHub Actions 요약에서 읽을 수 있는 Markdown으로 만듭니다."""
+    previous_results = previous_report["results"]
+    current_results = current_report["results"]
     previous_map = {result["id"]: result for result in previous_results}
     current_map = {result["id"]: result for result in current_results}
 
     passed = sum(result["passed"] for result in current_results)
-    blocking = find_blocking(comparison)
+    rates = mean_pass_rates(previous_results, current_results)
 
     lines = [
         "## Regression Report",
         "",
-        f"- Result: {'FAILED' if blocking else 'PASSED'}",
+        f"- Result: {'FAILED' if problems else 'PASSED'}",
         f"- Passed: {passed}/{len(current_results)}",
+    ]
+
+    if rates:
+        lines.append(f"- Mean pass rate: {rates[0]:.1%} -> {rates[1]:.1%}")
+
+    if problems:
+        lines += ["", "**실패 이유**", ""]
+        lines += [f"- {problem}" for problem in problems]
+        lines += [
+            "",
+            "의도한 변경이면 `--update-baseline`으로 기준 결과를 갱신하고, "
+            "PR에서 바뀐 내용을 확인하세요.",
+        ]
+
+    lines += [
         "",
         "| Type | Passed | Accuracy |",
         "|---|---|---|",
@@ -100,22 +175,28 @@ def main(argv=None):
     parser.add_argument(
         "--update-baseline",
         action="store_true",
-        help="비교하지 않고 현재 결과를 --previous 위치에 기준 결과로 저장합니다.",
+        help="비교 결과를 보여준 뒤 현재 결과를 --previous 위치에 기준 결과로 저장합니다.",
     )
     args = parser.parse_args(argv)
 
-    current_results = (
-        load_results(args.current) if args.current else run_evaluation()
+    current_report = (
+        load_report(args.current)
+        if args.current
+        else {"results": run_evaluation()}
     )
 
-    if args.update_baseline:
-        save_baseline(current_results, args.previous)
-        print(f"\nBaseline updated: {args.previous}")
-        return 0
+    if args.previous.exists():
+        previous_report = load_report(args.previous)
+    elif args.update_baseline:
+        previous_report = {"results": []}
+    else:
+        parser.error(f"기준 결과가 없습니다: {args.previous}")
 
-    previous_results = load_results(args.previous)
-    comparison = compare_results(previous_results, current_results)
-    report = build_report(previous_results, current_results, comparison)
+    comparison = compare_results(
+        previous_report["results"], current_report["results"]
+    )
+    problems = find_problems(previous_report, current_report, comparison)
+    report = build_report(previous_report, current_report, comparison, problems)
 
     print(f"\n{report}")
 
@@ -124,7 +205,13 @@ def main(argv=None):
         with open(summary_path, "a", encoding="utf-8") as file:
             file.write(report + "\n")
 
-    return 1 if find_blocking(comparison) else 0
+    if args.update_baseline:
+        # 회귀를 모르고 새 기준으로 굳히지 않도록, 무엇이 바뀌는지 위에서 먼저 보여줍니다.
+        save_baseline(current_report, args.previous)
+        print(f"\nBaseline updated: {args.previous}")
+        return 0
+
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":

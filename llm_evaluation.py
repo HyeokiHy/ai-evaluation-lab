@@ -146,7 +146,18 @@ def main():
 
     RESULT_PATH.parent.mkdir(exist_ok=True)
     with open(RESULT_PATH, "w", encoding="utf-8") as file:
-        json.dump({"results": llm_results}, file, ensure_ascii=False, indent=2)
+        json.dump(
+            {
+                "settings": {
+                    "pass_threshold": PASS_THRESHOLD,
+                    "runs": recording["runs"],
+                },
+                "results": llm_results,
+            },
+            file,
+            ensure_ascii=False,
+            indent=2,
+        )
 
     report = build_comparison(keyword_results, llm_results, recording)
     print(report)
