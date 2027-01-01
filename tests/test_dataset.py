@@ -20,6 +20,7 @@ TYPES = {
     "typo",
     "out_of_scope",
     "keyword_trap",
+    "contrast",
 }
 
 
@@ -54,3 +55,16 @@ def test_every_intent_and_type_is_covered():
 
     assert {case["expected"] for case in cases} == INTENTS
     assert {case["type"] for case in cases} == TYPES
+
+
+def test_contrast_cases_form_pairs_with_different_answers():
+    pairs = {}
+
+    for case in load_cases():
+        assert ("pair" in case) == (case["type"] == "contrast")
+        if "pair" in case:
+            pairs.setdefault(case["pair"], []).append(case["expected"])
+
+    for answers in pairs.values():
+        assert len(answers) == 2
+        assert answers[0] != answers[1]

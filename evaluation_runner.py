@@ -60,6 +60,23 @@ def summarize_by_type(results):
 
     return by_type
 
+def summarize_pairs(results):
+    """
+    비슷하지만 정답이 다른 두 문장을 모두 맞힌 쌍만 셉니다.
+
+    한쪽만 맞힌 쌍은 뜻이 아니라 단어를 보고 고른 것일 수 있습니다.
+    """
+    pairs = {}
+
+    for result in results:
+        if "pair" in result:
+            pairs.setdefault(result["pair"], []).append(result["passed"])
+
+    return {
+        "total": len(pairs),
+        "passed": sum(all(passed) for passed in pairs.values()),
+    }
+
 def evaluate_cases(cases, classify):
     """분류기를 바꿔도 같은 데이터셋과 평가 함수로 채점합니다."""
     results = []
@@ -76,6 +93,7 @@ def evaluate_cases(cases, classify):
             {
                 "id": case["id"],
                 "type": case["type"],
+                **({"pair": case["pair"]} if "pair" in case else {}),
                 "input": case["input"],
                 "expected": case["expected"],
                 "actual": actual,
@@ -114,6 +132,7 @@ def run_evaluation():
         "failed": failed,
         "accuracy": accuracy,
         "by_type": summarize_by_type(results),
+        "pairs": summarize_pairs(results),
     }
 
     result_path = save_results(summary, results)
@@ -128,6 +147,8 @@ def run_evaluation():
             f"  {case_type:<13}: {counts['passed']}/{counts['total']} "
             f"({counts['accuracy']:.0%})"
         )
+    pairs = summary["pairs"]
+    print(f"Pairs : {pairs['passed']}/{pairs['total']}")
     print(f"Result : {result_path}")
 
     return results

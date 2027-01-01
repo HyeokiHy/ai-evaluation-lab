@@ -236,5 +236,154 @@
     "input": "와이파이 비밀번호가 뭐예요?",
     "expected": "unknown",
     "evaluator": "exact_match"
+  },
+  {
+    "id": "INTENT-035",
+    "type": "contrast",
+    "pair": "PAIR-01",
+    "input": "배송 전이면 취소해 주세요",
+    "expected": "cancel",
+    "evaluator": "exact_match"
+  },
+  {
+    "id": "INTENT-036",
+    "type": "contrast",
+    "pair": "PAIR-01",
+    "input": "배송 전인지 확인해 주세요",
+    "expected": "delivery",
+    "evaluator": "exact_match"
+  },
+  {
+    "id": "INTENT-037",
+    "type": "contrast",
+    "pair": "PAIR-02",
+    "input": "환불된 금액이 주문 금액이랑 달라요",
+    "expected": "refund",
+    "evaluator": "exact_match"
+  },
+  {
+    "id": "INTENT-038",
+    "type": "contrast",
+    "pair": "PAIR-02",
+    "input": "결제된 금액이 주문 금액이랑 달라요",
+    "expected": "unknown",
+    "evaluator": "exact_match"
+  },
+  {
+    "id": "INTENT-039",
+    "type": "contrast",
+    "pair": "PAIR-03",
+    "input": "교환 신청한 거 취소하고 그냥 환불해 주세요",
+    "expected": "refund",
+    "evaluator": "exact_match"
+  },
+  {
+    "id": "INTENT-040",
+    "type": "contrast",
+    "pair": "PAIR-03",
+    "input": "환불 신청한 거 취소하고 그냥 교환해 주세요",
+    "expected": "change",
+    "evaluator": "exact_match"
+  },
+  {
+    "id": "INTENT-041",
+    "type": "contrast",
+    "pair": "PAIR-04",
+    "input": "교환한 상품이 아직 안 왔어요",
+    "expected": "delivery",
+    "evaluator": "exact_match"
+  },
+  {
+    "id": "INTENT-042",
+    "type": "contrast",
+    "pair": "PAIR-04",
+    "input": "교환한 상품도 안 맞아요. 다시 바꿔 주세요",
+    "expected": "change",
+    "evaluator": "exact_match"
+  },
+  {
+    "id": "INTENT-043",
+    "type": "contrast",
+    "pair": "PAIR-05",
+    "input": "환불받을 계좌를 바꾸고 싶어요",
+    "expected": "refund",
+    "evaluator": "exact_match"
+  },
+  {
+    "id": "INTENT-044",
+    "type": "contrast",
+    "pair": "PAIR-05",
+    "input": "로그인 계정을 바꾸고 싶어요",
+    "expected": "account",
+    "evaluator": "exact_match"
+  },
+  {
+    "id": "INTENT-045",
+    "type": "contrast",
+    "pair": "PAIR-06",
+    "input": "환불 안 해주셔도 되니까 빨리 보내만 주세요",
+    "expected": "delivery",
+    "evaluator": "exact_match"
+  },
+  {
+    "id": "INTENT-046",
+    "type": "contrast",
+    "pair": "PAIR-06",
+    "input": "안 보내주셔도 되니까 빨리 환불만 해주세요",
+    "expected": "refund",
+    "evaluator": "exact_match"
+  },
+  {
+    "id": "INTENT-047",
+    "type": "contrast",
+    "pair": "PAIR-07",
+    "input": "탈퇴하면 환불은 어떻게 되나요?",
+    "expected": "refund",
+    "evaluator": "exact_match"
+  },
+  {
+    "id": "INTENT-048",
+    "type": "contrast",
+    "pair": "PAIR-07",
+    "input": "환불받으면 탈퇴하려고요. 탈퇴는 어디서 하나요?",
+    "expected": "account",
+    "evaluator": "exact_match"
+  },
+  {
+    "id": "INTENT-049",
+    "type": "contrast",
+    "pair": "PAIR-08",
+    "input": "선물로 보낸 건데 받는 사람 주소를 바꿀 수 있나요?",
+    "expected": "delivery",
+    "evaluator": "exact_match"
+  },
+  {
+    "id": "INTENT-050",
+    "type": "contrast",
+    "pair": "PAIR-08",
+    "input": "선물로 받은 건데 다른 색으로 바꿀 수 있나요?",
+    "expected": "change",
+    "evaluator": "exact_match"
+  },
+  {
+    "id": "INTENT-051",
+    "type": "distractor",
+    "input": "주문을 취소했는데 상품이 왔어요",
+    "expected": "cancel",
+    "evaluator": "exact_match"
+  },
+  {
+    "id": "INTENT-052",
+    "type": "distractor",
+    "input": "교환이 안 되면 환불해 주세요",
+    "expected": "change",
+    "evaluator": "exact_match"
+  },
+  {
+    "id": "INTENT-053",
+    "type": "keyword_trap",
+    "input": "택배 기사님이 불친절했어요",
+    "expected": "unknown",
+    "evaluator": "exact_match"
   }
 ]
